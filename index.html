@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART Tracker - ระบบตรวจสอบการส่งงาน</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .theme-pink { background-color: #FFF0F2; }
+        .theme-green { background-color: #E8F5E9; }
+        .accent-pink { color: #FF6B8B; }
+        .accent-green { color: #2ECC71; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#FFF0F2] to-[#E8F5E9] min-h-screen font-sans">
+
+    <nav class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 px-6 py-4 flex justify-between items-center border-b border-pink-100">
+        <div class="flex items-center space-x-3">
+            <div class="w-12 h-12 bg-gradient-to-tr from-pink-400 to-emerald-400 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-md">
+                <i class="fas fa-atom animate-spin-slow"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-gray-800 tracking-wide">SMART Class <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-normal">Sci-Math</span></h1>
+                <p class="text-xs text-gray-500">ระบบติดตามภาระงานนักเรียนห้องเรียนพิเศษ</p>
+            </div>
+        </div>
+        <a href="admin.html" class="text-xs bg-white text-gray-600 hover:text-pink-500 px-3 py-2 rounded-lg border border-gray-200 transition"><i class="fas fa-user-cog mr-1"></i> สำหรับแอดมิน</a>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-10">
+        
+        <div class="bg-white/90 p-8 rounded-3xl shadow-xl border border-white/50 text-center max-w-md mx-auto mb-10 transform hover:scale-[1.01] transition-all">
+            <div class="text-4xl accent-pink mb-3"><i class="fas fa-calculator"></i> + <i class="fas fa-flask"></i></div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">ตรวจสอบสถานะการส่งงาน</h2>
+            <p class="text-gray-500 text-sm mb-6">กรอกรหัสนักเรียน 5 หลัก เพื่อดูรายการงานค้างส่ง</p>
+            
+            <div class="flex space-x-2">
+                <input type="text" id="studentIdInput" placeholder="ตัวอย่าง: 55432" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-300 text-center font-bold text-lg tracking-widest text-gray-700">
+                <button onclick="searchStudentData()" class="bg-gradient-to-r from-pink-400 to-pink-500 text-white px-6 py-3 rounded-xl font-medium hover:from-pink-500 hover:to-pink-600 shadow-md transition-all whitespace-nowrap">
+                    <i class="fas fa-search mr-1"></i> ค้นหา
+                </button>
+            </div>
+            <p id="errorMsg" class="text-red-500 text-xs mt-2 hidden">ไม่พบข้อมูลรหัสนักเรียนนี้ กรุณาลองใหม่อีกครั้ง</p>
+        </div>
+
+        <div id="resultDashboard" class="hidden space-y-6 animate-fade-in">
+            
+            <div class="bg-gradient-to-r from-emerald-400 to-teal-500 text-white p-6 rounded-2xl shadow-lg flex justify-between items-center">
+                <div>
+                    <span class="text-xs bg-white/20 px-3 py-1 rounded-full uppercase tracking-wider font-semibold">ข้อมูลนักเรียน</span>
+                    <h3 id="studentName" class="text-2xl font-bold mt-2">-</h3>
+                    <p id="studentClass" class="text-emerald-100 text-sm mt-1">-</p>
+                </div>
+                <div class="text-5xl opacity-20 font-bold"><i class="fas fa-dna"></i></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-blue-400 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">งานทั้งหมดที่ได้รับ</p>
+                        <p id="totalTasks" class="text-3xl font-bold text-gray-800 mt-1">0 <span class="text-sm font-normal text-gray-500">ชิ้น</span></p>
+                    </div>
+                    <div class="bg-blue-50 w-12 h-12 rounded-xl flex items-center justify-center text-blue-500 text-xl"><i class="fas fa-book-open"></i></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-emerald-400 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ส่งแล้วสำเร็จ</p>
+                        <p id="subTasks" class="text-3xl font-bold text-emerald-600 mt-1">0 <span class="text-sm font-normal text-gray-500">ชิ้น</span></p>
+                    </div>
+                    <div class="bg-emerald-50 w-12 h-12 rounded-xl flex items-center justify-center text-emerald-500 text-xl"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-pink-400 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">ค้างส่ง (ต้องรีบทำ)</p>
+                        <p id="pendingTasks" class="text-3xl font-bold text-pink-600 mt-1">0 <span class="text-sm font-normal text-gray-500">ชิ้น</span></p>
+                    </div>
+                    <div class="bg-pink-50 w-12 h-12 rounded-xl flex items-center justify-center text-pink-500 text-xl"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="p-5 bg-gradient-to-r from-pink-50 to-emerald-50 border-b border-gray-100 flex justify-between items-center">
+                    <h4 class="font-bold text-gray-700 flex items-center"><i class="fas fa-list-ol mr-2 text-pink-400"></i> รายการจำแนกตามวิชา</h4>
+                    <span class="text-xs text-emerald-700 font-semibold bg-emerald-100 px-3 py-1 rounded-full"><i class="fas fa-square-root-alt mr-1"></i> ห้องเรียนวิทย์-คณิต</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-600 text-xs tracking-wider uppercase border-b border-gray-100">
+                                <th class="py-4 px-6">ชื่อวิชา</th>
+                                <th class="py-4 px-6">ชื่อภาระงาน / การทดลอง</th>
+                                <th class="py-4 px-6 text-center">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskTableBody" class="text-sm text-gray-600 divide-y divide-gray-50">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
